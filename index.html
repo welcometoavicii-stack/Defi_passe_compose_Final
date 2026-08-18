@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur FLE - Examen Partiel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --dark: #1e293b;
+            --gray: #64748b;
+            --light-bg: #f8fafc;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e2e8f0 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .header-info h1 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .header-info p {
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        .score-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background: #f1f5f9;
+            height: 6px;
+            display: flex;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content {
+            padding: 35px;
+            flex-grow: 1;
+        }
+
+        .mission-badge {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+
+        /* Contenedor de imagen ilustrativa */
+        .question-image-container {
+            width: 100%;
+            height: 180px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .question-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .question-image-container img:hover {
+            transform: scale(1.02);
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 500;
+            margin-bottom: 25px;
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        /* Opciones múltiples */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: var(--light-bg);
+            border: 2px solid var(--border);
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #fff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+        }
+
+        .option-btn.correct {
+            background: var(--success-light) !important;
+            border-color: var(--success) !important;
+            color: #065f46;
+        }
+
+        .option-btn.incorrect {
+            background: var(--danger-light) !important;
+            border-color: var(--danger) !important;
+            color: #991b1b;
+        }
+
+        /* Rellenar espacios */
+        .fill-blank-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+            align-items: center;
+            font-size: 1.15rem;
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .blank-slot {
+            display: inline-block;
+            min-width: 120px;
+            border-bottom: 3px solid var(--primary);
+            text-align: center;
+            color: var(--primary-dark);
+            font-weight: 600;
+            padding: 0 8px;
+        }
+
+        .word-bank {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .word-chip {
+            background: white;
+            border: 2px solid var(--border);
+            color: var(--dark);
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .word-chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .word-chip.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .audio-btn {
+            background: #e0e7ff;
+            color: var(--primary);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .audio-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .feedback-panel {
+            background: var(--light-bg);
+            border-left: 5px solid var(--primary);
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 25px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-panel.show {
+            display: block;
+        }
+
+        .feedback-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+
+        .feedback-text {
+            font-size: 0.95rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+
+        .btn-action {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn-action:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-action:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .controls-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+        }
+
+        .stats-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stats-container h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .stats-container p {
+            color: var(--gray);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-info">
+            <h1>Simulateur d'Examen Partiel</h1>
+            <p>Français Langue Étrangère (FLE)</p>
+        </div>
+        <div class="score-badge" id="scoreBadge">Score : 0</div>
+    </header>
+    <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="content" id="appContent">
+        <!-- Render dinámico -->
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            type: "choice",
+            mission: "Mission 1 : Auxiliaires Avoir vs Être",
+            image: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80",
+            question: "Sélectionnez la forme correcte : « Marie _____ arrivée très tôt ce matin. »",
+            options: [
+                { text: "a", correct: false, audio: "Marie a arrivée" },
+                { text: "est", correct: true, audio: "Marie est arrivée" },
+                { text: "eut", correct: false, audio: "Marie eut arrivée" }
+            ],
+            explanation: "Règle : Le verbe 'arriver' appartient à la 'Maison d'Être' (mouvement/état). Il requiert l'auxiliaire *être* au passé composé."
+        },
+        {
+            type: "fill",
+            mission: "Mission 2 : Remplir l'espace (Passé composé)",
+            image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80",
+            question: "Complétez la phrase en choisissant le bon auxiliaire :",
+            sentenceBefore: "Hier, nous",
+            sentenceAfter: "allés au cinéma avec nos amis.",
+            target: "sommes",
+            choices: ["sommes", "avons", "êtes"],
+            explanation: "Règle : 'Aller' utilise l'auxiliaire *être*. Avec le sujet 'nous' pluriel, on conjugue 'sommes' + accord du participe ('allés')."
+        },
+        {
+            type: "choice",
+            mission: "Mission 3 : Participes passés et accord",
+            image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=800&q=80",
+            question: "Choisissez le participe passé correct : « Les lettres que Paul a _____ sont sur la table. »",
+            options: [
+                { text: "écrit", correct: false, audio: "écrit" },
+                { text: "écrite", correct: false, audio: "écrite" },
+                { text: "écrites", correct: true, audio: "écrites" }
+            ],
+            explanation: "Règle : Avec l'auxiliaire *avoir*, le participe passé s'accorde en genre et en nombre avec le COD placé avant ('Les lettres' = féminin pluriel)."
+        },
+        {
+            type: "choice",
+            mission: "Mission 4 : Verbes de mouvement (La Maison d'Être)",
+            image: "https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=800&q=80",
+            question: "Quel verbe parmi les suivants utilise l'auxiliaire ÊTRE au passé composé ?",
+            options: [
+                { text: "Manger", correct: false, audio: "Manger" },
+                { text: "Sortir", correct: true, audio: "Sortir" },
+                { text: "Regarder", correct: false, audio: "Regarder" }
+            ],
+            explanation: "Règle : 'Sortir' exprime un mouvement d'entrée/sortie (fait partie de la liste des verbes de la Maison d'Être)."
+        },
+        {
+            type: "fill",
+            mission: "Mission 5 : Verbes Pronominaux",
+            image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+            question: "Sélectionnez le pronom réfléchi et l'auxiliaire corrects :",
+            sentenceBefore: "Elles",
+            sentenceAfter: "couchées très tard hier soir.",
+            target: "se sont",
+            choices: ["se sont", "ont se", "sont se"],
+            explanation: "Règle : Les verbes pronominaux utilisent toujours *être*. Structure : Pronom réfléchi (se) + auxiliaire être (sont) + participe passé accordé."
+        },
+        {
+            type: "choice",
+            mission: "Mission 6 : Verbes pronominaux (Piège de sens)",
+            image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80",
+            question: "Traduisez et choisissez : « Hier, nous _____ levés tôt pour voyager. »",
+            options: [
+                { text: "avons nous", correct: false, audio: "avons nous" },
+                { text: "sommes nous", correct: false, audio: "sommes nous" },
+                { text: "nous sommes", correct: true, audio: "nous sommes levés" }
+            ],
+            explanation: "Règle : L'ordre correct pour un verbe pronominal affirmatif est Pronom sujet + Pronom réfléchi + Être + Participe."
+        },
+        {
+            type: "choice",
+            mission: "Mission 7 : Marcadores temporales",
+            image: "https://images.unsplash.com/photo-1501139083538-0139583c060f?auto=format&fit=crop&w=800&q=80",
+            question: "Complétez avec le marqueur temporel adéquat : « J'ai réussi mon examen _____ une semaine d'études intenses. »",
+            options: [
+                { text: "pendant", correct: true, audio: "pendant une semaine" },
+                { text: "hier", correct: false, audio: "hier une semaine" },
+                { text: "en", correct: false, audio: "en une semaine" }
+            ],
+            explanation: "Règle : 'Pendant' exprime une durée délimitée dans le temps. 'En' s'emploie pour indiquer le délai nécessaire pour achever une action."
+        },
+        {
+            type: "fill",
+            mission: "Mission 8 : Marqueur temporel (Passé récent / Composé)",
+            image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80",
+            question: "Choisissez l'expression temporelle correcte pour une action achevée il y a un instant :",
+            sentenceBefore: "Thomas est sorti de la classe",
+            sentenceAfter: ".",
+            target: "il y a dix minutes",
+            choices: ["il y a dix minutes", "pendant dix minutes", "en dix minutes"],
+            explanation: "Règle : 'Il y a + durée' indique un moment précis dans le passé par rapport au présent (équivalent de 'hace' en espagnol)."
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    let selectedWord = null;
+
+    const appContent = document.getElementById('appContent');
+    const progressBar = document.getElementById('progressBar');
+    const scoreBadge = document.getElementById('scoreBadge');
+
+    function loadQuestion() {
+        answered = false;
+        selectedWord = null;
+        if (currentQuestionIndex >= questions.length) {
+            showResults();
+            return;
+        }
+
+        const q = questions[currentQuestionIndex];
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        progressBar.style.width = `${progressPercent}%`;
+        scoreBadge.innerText = `Score : ${score}`;
+
+        let html = `
+            <div class="mission-badge">${q.mission}</div>
+            <div class="question-image-container">
+                <img src="${q.image}" alt="Illustration de la question">
+            </div>
+        `;
+
+        if (q.type === "choice") {
+            html += `
+                <div class="question-text">${q.question}</div>
+                <div class="options-grid">
+            `;
+            q.options.forEach((opt, index) => {
+                html += `
+                    <button class="option-btn" onclick="selectChoiceOption(${index})">
+                        <span>${opt.text}</span>
+                        <button class="audio-btn" onclick="event.stopPropagation(); playAudio('${opt.audio}')" title="Écouter">🔊</button>
+                    </button>
+                `;
+            });
+            html += `</div>`;
+        } else if (q.type === "fill") {
+            html += `
+                <div class="question-text">${q.question}</div>
+                <div class="fill-blank-container">
+                    <span>${q.sentenceBefore}</span>
+                    <span class="blank-slot" id="blankSlot">___</span>
+                    <span>${q.sentenceAfter}</span>
+                </div>
+                <div class="word-bank" id="wordBankContainer">
+            `;
+            q.choices.forEach((ch) => {
+                html += `<button class="word-chip" onclick="selectWord(this, '${ch}')">${ch}</button>`;
+            });
+            html += `</div>`;
+            html += `<button class="btn-action" id="checkFillBtn" onclick="checkFillAnswer()" disabled style="margin-bottom: 20px;">Vérifier la réponse</button>`;
+        }
+
+        html += `
+            <div class="feedback-panel" id="feedbackPanel">
+                <div class="feedback-title" id="feedbackTitle"></div>
+                <div class="feedback-text" id="feedbackText"></div>
+            </div>
+            <div class="controls-row">
+                <button class="btn-action" id="nextBtn" style="display: none;" onclick="nextQuestion()">Question Suivante ➔</button>
+            </div>
+        `;
+
+        appContent.innerHTML = html;
+    }
+
+    function selectChoiceOption(index) {
+        if (answered) return;
+        answered = true;
+
+        const q = questions[currentQuestionIndex];
+        const buttons = document.querySelectorAll('.option-btn');
+        const feedbackPanel = document.getElementById('feedbackPanel');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const feedbackText = document.getElementById('feedbackText');
+        const nextBtn = document.getElementById('nextBtn');
+
+        feedbackPanel.classList.add('show');
+
+        if (q.options[index].correct) {
+            buttons[index].classList.add('correct');
+            feedbackTitle.innerText = "¡Correcto! / Correct ! 🎉";
+            feedbackTitle.style.color = "var(--success)";
+            score++;
+            scoreBadge.innerText = `Score : ${score}`;
+        } else {
+            buttons[index].classList.add('incorrect');
+            q.options.forEach((opt, idx) => {
+                if (opt.correct) buttons[idx].classList.add('correct');
+            });
+            feedbackTitle.innerText = "Incorrecto / Attention ! ⚠️";
+            feedbackTitle.style.color = "var(--danger)";
+        }
+
+        feedbackText.innerText = q.explanation;
+        nextBtn.style.display = 'block';
+    }
+
+    function selectWord(element, word) {
+        if (answered) return;
+        
+        document.querySelectorAll('.word-chip').forEach(chip => chip.classList.remove('selected'));
+        element.classList.add('selected');
+
+        selectedWord = word;
+        document.getElementById('blankSlot').innerText = word;
+        const checkBtn = document.getElementById('checkFillBtn');
+        checkBtn.disabled = false;
+    }
+
+    function checkFillAnswer() {
+        if (answered || !selectedWord) return;
+        answered = true;
+
+        const q = questions[currentQuestionIndex];
+        const feedbackPanel = document.getElementById('feedbackPanel');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const feedbackText = document.getElementById('feedbackText');
+        const nextBtn = document.getElementById('nextBtn');
+        const checkBtn = document.getElementById('checkFillBtn');
+
+        checkBtn.style.display = 'none';
+        feedbackPanel.classList.add('show');
+
+        if (selectedWord === q.target) {
+            document.getElementById('blankSlot').style.color = "var(--success)";
+            feedbackTitle.innerText = "¡Excelente! / Correct ! 🎉";
+            feedbackTitle.style.color = "var(--success)";
+            score++;
+            scoreBadge.innerText = `Score : ${score}`;
+        } else {
+            document.getElementById('blankSlot').style.color = "var(--danger)";
+            document.getElementById('blankSlot').innerText = `${selectedWord} (✕ ${q.target})`;
+            feedbackTitle.innerText = "Incorrecto / Attention ! ⚠️";
+            feedbackTitle.style.color = "var(--danger)";
+        }
+
+        feedbackText.innerText = q.explanation;
+        nextBtn.style.display = 'block';
+    }
+
+    function playAudio(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'fr-FR';
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("Synthèse vocale non supportée par votre navigateur.");
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    function showResults() {
+        progressBar.style.width = '100%';
+        scoreBadge.innerText = `Score : ${score}/${questions.length}`;
+        let message = score >= 6 ? "Exceptionnel ! Vous maîtrisez parfaitement les structures de l'examen partiel." : "Bon effort ! Revoyez les règles de la Maison d'Être et des participes passés pour consolider vos acquis.";
+        
+        appContent.innerHTML = `
+            <div class="stats-container">
+                <h2>Résultat Final</h2>
+                <p style="font-size: 1.5rem; font-weight: 600; color: var(--primary); margin: 15px 0;">${score} / ${questions.length}</p>
+                <p style="margin-bottom: 30px;">${message}</p>
+                <button class="btn-action" onclick="restartQuiz()">Recommencer le Simulateur</button>
+            </div>
+        `;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        loadQuestion();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
